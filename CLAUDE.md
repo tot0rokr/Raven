@@ -7,6 +7,7 @@ Raven(Remote Access to Virtual Environment Nodes): tmux처럼 쓰는 지속형 X
 - `raven`: 호스트 CLI (POSIX sh + `local`). `docker run` 옵션, 세션 label 규칙, addon 조립 빌드가 모두 여기 있다. `~/.local/bin/raven`이 이 파일을 가리키는 symlink다. `doctor`는 `docs/install.md`의 서버 준비 항목을 읽기만 해서 점검하고, `uninstall`은 그 문서의 "Raven이 만들고 바꾸는 것"을 지운다.
 - `Dockerfile`, `rootfs/`: core 이미지 (`raven-core:latest`). 앱을 넣지 않는다.
   - 첫 단계(`xmonad-build`)에서 `xmonad/xmonad.hs`를 GHC로 컴파일해 `xmonad-x86_64-linux`만 최종 이미지에 복사한다.
+  - 둘째 단계(`tint2-build`)에서 Ubuntu의 tint2 소스 패키지에 `tint2/*.patch`를 `debian/patches`로 얹어 `<Ubuntu 버전>+raven1` 패키지를 만들고, 최종 이미지는 apt의 `tint2` 대신 이 `.deb`를 설치한다. `tint2/process-first-root-event.patch`: tint2 17.0.1은 루트 창의 첫 속성 변경 이벤트를 처리하지 않고 버려서(`main.c`의 `got_root_win` 분기 뒤 `else if`), 그 이벤트가 새 창의 `_NET_CLIENT_LIST` 변경이면 다음 창이 생기거나 닫힐 때까지 그 창 버튼이 작업표시줄에 없었다. upstream(o9000/tint2)은 2022년부터 멈춰 있어 고쳐지지 않았다.
   - `rootfs/usr/local/bin/raven-entrypoint`: Xvnc, D-Bus 세션 버스, 창 관리자(`RAVEN_WM`: xmonad 또는 openbox), 시작 명령. 버스 주소는 `Dockerfile`의 `ENV DBUS_SESSION_BUS_ADDRESS`로 고정해서 `docker exec` 셸도 같은 버스를 쓴다.
   - `rootfs/usr/local/bin/raven-menu`: 메뉴 생성기 (규칙 + .desktop). openbox pipe menu XML, `--list`는 탭 구분 목록.
   - `rootfs/usr/local/bin/raven-launcher`: xmonad용 메뉴. `raven-menu --list`를 rofi로 고른다.

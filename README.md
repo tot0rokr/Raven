@@ -37,7 +37,7 @@ raven build
 
 지울 때는 `raven uninstall`([docs/install.md](./docs/install.md#제거)).
 
-`raven build`는 core 이미지(`raven-core:latest`)를 만든 뒤 켜진 addon을 하나씩 레이어로 얹어 `raven:latest`를 만든다. 처음 빌드는 xmonad 설정 컴파일과 Edge 내려받기 때문에 오래 걸린다.
+`raven build`는 core 이미지(`raven-core:latest`)를 만든 뒤 켜진 addon을 하나씩 레이어로 얹어 `raven:latest`를 만든다. 처음 빌드는 xmonad 설정 컴파일, 패치한 tint2 빌드, Edge 내려받기 때문에 오래 걸린다.
 
 ## 빠른 시작
 

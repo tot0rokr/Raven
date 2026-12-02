@@ -79,7 +79,7 @@ X11UseLocalhost yes
 
 ### 네트워크
 
-- 빌드할 때 인터넷이 필요하다: Docker Hub(`ubuntu:24.04`), Ubuntu apt 저장소, GitHub(Noto Sans KR 글꼴, kime `.deb`), packages.microsoft.com(Edge).
+- 빌드할 때 인터넷이 필요하다: Docker Hub(`ubuntu:24.04`), Ubuntu apt 저장소(패키지와 tint2 소스 패키지), GitHub(Noto Sans KR 글꼴, kime `.deb`), packages.microsoft.com(Edge).
 - 기본 X11 경로는 바깥에 여는 포트가 없다. VNC는 `127.0.0.1:15900`부터, X 화면은 host network namespace의 abstract socket(`@/tmp/.X11-unix/X100`부터)이고 MIT 쿠키를 건다.
 - 웹 경로는 기본적으로 `127.0.0.1:8443`의 HTTPS를 SSH 터널로 이용한다. `raven web start --listen`으로 외부 주소에 직접 열 때는 해당 포트의 네트워크 접근 정책과 TLS 인증서를 준비한다. 웹 이미지 빌드는 Docker Hub, PyPI, GitHub(noVNC)에 접근한다.
 
@@ -130,7 +130,7 @@ ln -s ~/raven/raven ~/.local/bin/raven     # ~/.local/bin이 PATH에 있어야 �
 raven addon enable kime                    # 선택: 한글 입력 (기본으로 켜진 것은 edge)
 raven addon enable files                   # 선택: 파일 관리자 (PCManFM)
 raven addon enable image-viewer            # 선택: 이미지 뷰어 (Viewnior)
-raven build                                # 처음에는 xmonad 컴파일과 Edge 내려받기로 오래 걸린다
+raven build                                # 처음에는 xmonad 컴파일, tint2 빌드, Edge 내려받기로 오래 걸린다
 ```
 
 빌드는 core 이미지 `raven-core:latest`를 만든 뒤 켜진 addon을 레이어로 얹어 `raven:latest`를 만든다. 이미지 이름은 `RAVEN_IMAGE`, `RAVEN_CORE_IMAGE`로 바꾼다.

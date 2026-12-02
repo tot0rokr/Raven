@@ -1,0 +1,19 @@
+Description: Process the first property change of the root window
+ The first PropertyNotify on the root window only set got_root_win and skipped
+ the handlers chained after it with else. When that event was the
+ _NET_CLIENT_LIST change of a new window, tint2 never added the window to the
+ taskbar until the next client list change. A session that starts without a
+ window lost the button of the first window it opened every time.
+Forwarded: no
+Last-Update: 2026-12-02
+--- a/src/main.c
++++ b/src/main.c
+@@ -102,7 +102,7 @@
+         }
+
+         // Change name of desktops
+-        else if (at == server.atom._NET_DESKTOP_NAMES) {
++        if (at == server.atom._NET_DESKTOP_NAMES) {
+             if (debug)
+                 fprintf(stderr, "tint2: %s %d: win = root, atom = _NET_DESKTOP_NAMES\n", __func__, __LINE__);
+             update_desktop_names();

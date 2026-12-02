@@ -10,6 +10,26 @@ COPY xmonad/xmonad.hs /src/xmonad.hs
 RUN cd /src && ghc --make -O2 -threaded -outputdir /tmp/ghc xmonad.hs -o /src/xmonad-x86_64-linux
 
 
+# Ubuntu's tint2 with the patches in tint2/, as a package versioned <ubuntu version>+raven1
+FROM ubuntu:24.04 AS tint2-build
+
+ENV DEBIAN_FRONTEND=noninteractive
+RUN sed -i 's/^Types: deb$/Types: deb deb-src/' /etc/apt/sources.list.d/ubuntu.sources \
+ && apt-get update \
+ && apt-get install -y --no-install-recommends build-essential devscripts \
+ && apt-get build-dep -y --no-install-recommends tint2
+
+COPY tint2/ /patches/
+WORKDIR /src
+RUN apt-get source tint2 \
+ && cd tint2-*/ \
+ && mkdir -p debian/patches \
+ && for p in /patches/*.patch; do cp "$p" debian/patches/ && basename "$p" >> debian/patches/series; done \
+ && DEBFULLNAME=raven DEBEMAIL=raven@localhost dch --local +raven "Apply raven's tint2/ patches" \
+ && DEB_BUILD_OPTIONS=nocheck dpkg-buildpackage -b -uc -us \
+ && ls /src/tint2_*_amd64.deb
+
+
 FROM ubuntu:24.04
 
 # The session bus started by raven-entrypoint has a fixed address, so docker exec shells reach it too
@@ -17,12 +37,14 @@ ENV DEBIAN_FRONTEND=noninteractive \
     LANG=C.UTF-8 \
     DBUS_SESSION_BUS_ADDRESS=unix:path=/tmp/raven-bus/bus
 
+COPY --from=tint2-build /src/tint2_*_amd64.deb /tmp/
 RUN apt-get update \
  && apt-get install -y --no-install-recommends \
       ca-certificates curl gpg fontconfig fonts-dejavu-core tzdata procps xauth \
       openbox tigervnc-standalone-server tigervnc-tools tigervnc-viewer \
-      xtightvncviewer xinput x11-xserver-utils x11-apps x11-utils xterm tint2 dbus-x11 dbus-daemon \
+      xtightvncviewer xinput x11-xserver-utils x11-apps x11-utils xterm /tmp/tint2_*_amd64.deb dbus-x11 dbus-daemon \
       python3-minimal rofi libxss1 xwallpaper \
+ && rm /tmp/tint2_*_amd64.deb \
  && mkdir -p /usr/local/share/fonts/NotoSansKR \
  && curl -fsSL -o '/usr/local/share/fonts/NotoSansKR/NotoSansKR[wght].ttf' \
       'https://github.com/google/fonts/raw/main/ofl/notosanskr/NotoSansKR%5Bwght%5D.ttf' \

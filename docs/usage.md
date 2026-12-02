@@ -420,12 +420,28 @@ raven build                  # 새 세션부터 들어간다. 기존 세션은 r
 - 폴더 만들기(Ctrl+Shift+N), 이름 바꾸기(F2), 복사·잘라내기·붙여넣기, 열기를 지원한다. 한글과 공백이 든 이름도 그대로 다룬다.
 - 삭제(Delete)는 확인 창을 거쳐 바로 지운다. 휴지통은 쓰지 않는다. 공유 `~/Downloads`에서 휴지통을 쓰면 호스트 쪽에 세션 uid 소유의 `.Trash-60000`이 생겨 호스트 사용자가 지울 수 없기 때문이다.
 - 만든 파일과 폴더의 권한은 위의 umask와 setgid 규칙을 따라 호스트 사용자가 고치고 지울 수 있다.
-- 텍스트 편집기는 들어 있지 않다. 웹 문서, PDF, 그림은 Edge로 열리고, 그 밖의 파일은 `Open With`에서 앱을 고른다.
+- 텍스트 편집기는 들어 있지 않다. 웹 문서와 PDF는 Edge로 열린다. 그림은 [이미지 뷰어](#이미지-뷰어)를 켜면 Viewnior로 열린다(켜지 않으면 PNG, JPEG, GIF, WebP는 Edge로). 그 밖의 파일은 `Open With`에서 앱을 고른다.
 - 개인 설정은 홈 overlay의 `~/.config/libfm/libfm.conf`, `~/.config/pcmanfm/`이 이긴다. Places의 Downloads는 처음 시작할 때 `~/.config/gtk-3.0/bookmarks`가 없으면 만든다.
 
 ```bash
 docker cp raven-$USER-0:/home/raven/.config/raven/autostart .
 ```
+
+### 이미지 뷰어
+
+`image-viewer` addon(Viewnior)을 켜면 세션 안에서 그림을 본다.
+
+```bash
+raven addon enable image-viewer
+raven build                  # 새 세션부터 들어간다. 기존 세션은 raven recreate로 바꾼다(앱이 종료된다)
+```
+
+- PNG, JPEG, GIF, BMP, TIFF, SVG, WebP를 연다. 파일 관리자에서 그림을 열거나 다른 앱이 `xdg-open`으로 그림을 열면 Viewnior가 뜬다.
+- 명령줄에서는 `raven run -t TARGET 'viewnior /home/raven/Downloads/그림.png'`. 메뉴의 `Viewnior`는 빈 창으로 연다.
+- 같은 폴더의 그림을 이름순으로 넘긴다. `→`, `Space`는 다음, `←`, `BackSpace`는 이전이다. `Esc`나 `q`로 닫는다.
+- 삭제(`Delete`)는 확인 창을 거쳐 바로 지운다. 휴지통은 쓰지 않는다([파일 관리자](#파일-관리자)와 같은 이유). 확인 창은 `Cancel`에 포커스가 있다.
+- Edge도 PNG, JPEG, GIF, WebP를 연다고 알리므로, addon이 `/etc/xdg/mimeapps.list`에 Viewnior를 그림의 기본 앱으로 적는다. 홈 overlay의 `~/.config/mimeapps.list`가 이 설정을 이긴다.
+- 개인 설정은 `~/.config/viewnior/viewnior.conf`다. 처음 실행할 때 만든다.
 
 ## 앱 추가 (addon)
 

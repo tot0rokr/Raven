@@ -17,6 +17,7 @@ Remote Access to Virtual Environment Nodes. tmux처럼 쓰는 지속형 X 데스
 - 백업: `raven backup`으로 세션 홈과 설정을 파일 하나에 담고, `raven restore`로 새 세션에 복원한다.
 - 일시정지: `raven pause`/`resume`(웹은 `일시정지`/`이어하기`)으로 앱을 메모리에 둔 채 멈췄다가 그 자리에서 이어간다. RAM은 계속 차지하고 서버 재부팅에는 남지 않는다.
 - 파일 관리자: `files` addon(PCManFM)으로 세션 안에서 홈과 `~/Downloads`의 파일을 찾아 열고 관리한다.
+- 이미지 뷰어: `image-viewer` addon(Viewnior)으로 세션 안에서 PNG, JPEG, GIF, SVG, WebP 등의 그림을 본다. 파일 관리자나 `xdg-open`으로 그림을 열면 이 앱이 뜬다.
 - 구형 X 서버: XInput 2가 없는 Xming 6.9에서도 attach한다.
 
 ## 요구 사항

@@ -22,7 +22,7 @@ Raven(Remote Access to Virtual Environment Nodes): tmux처럼 쓰는 지속형 X
 - `xmonad/xmonad.hs`: xmonad 설정. mod는 Alt(Windows가 Win 키를 가로챔). EWMH와 docks로 tint2와 연동한다. `XMonad.Layout.Spacing`으로 창 사이와 화면 가장자리에 6px 간격(각 3px)을 두고 `Alt+g`로 끈다. 주 영역 창은 포커스가 없을 때 `logHook`(`markMaster`)이 주황색 테두리로 다시 칠한다.
 - `raven-hostd`: 호스트 중계 (python3). abstract socket `@raven-host-<호스트 uid>`로 세션의 요청(세션 id + 라벨)을 받아 `raven run -t ID @LABEL`로 넘긴다. 요청한 프로세스의 cgroup에서 컨테이너를 찾아 label(`raven.user`, `raven.id`)이 그 사용자의 그 세션일 때만 받는다. 시작한 `raven`의 경로와 환경 변수를 물려받는다.
   - `rootfs/usr/local/bin/raven-host`: 세션 쪽 요청 프로그램 (python3). 실패하면 `xmessage`로 알린다.
-- `addons/<name>/`: 기본 제공 addon. `edge`(기본으로 켜짐), `kime`(한글 입력기, upstream .deb를 버전과 sha256 고정. 기본 설정 `/etc/xdg/kime/config.yaml`은 두벌식과 Shift+Space 전환. VcXsrv가 한/영 키를 왼쪽 Alt로 보내서 작업표시줄 `한/A` 버튼이 `xdotool`로 Hangul 키를 보낸다), `files`(PCManFM. 공유 `~/Downloads`에 `.Trash-60000`이 생기지 않게 `post-install`이 휴지통을 끄고 삭제 확인은 유지한다. `/etc/xdg/mimeapps.list`로 디렉터리를 열고, `xdg-open`이 파일 종류를 알도록 `file`을 넣는다).
+- `addons/<name>/`: 기본 제공 addon. `edge`(기본으로 켜짐), `kime`(한글 입력기, upstream .deb를 버전과 sha256 고정. 기본 설정 `/etc/xdg/kime/config.yaml`은 두벌식과 Shift+Space 전환. VcXsrv가 한/영 키를 왼쪽 Alt로 보내서 작업표시줄 `한/A` 버튼이 `xdotool`로 Hangul 키를 보낸다), `files`(PCManFM. 공유 `~/Downloads`에 `.Trash-60000`이 생기지 않게 `post-install`이 휴지통을 끄고 삭제 확인은 유지한다. `/etc/xdg/mimeapps.list`로 디렉터리를 열고, `xdg-open`이 파일 종류를 알도록 `file`을 넣는다), `image-viewer`(Viewnior와 SVG·WebP loader. Edge의 .desktop도 PNG·JPEG·GIF·WebP를 가져가서 `/etc/xdg/mimeapps.list`에 그림의 기본 앱을 적는다. Ristretto는 `Delete`가 언제나 휴지통으로 보내서 쓰지 않는다).
 - `docs/`: 사용자 매뉴얼.
 
 ## 규칙
@@ -41,6 +41,8 @@ Raven(Remote Access to Virtual Environment Nodes): tmux처럼 쓰는 지속형 X
 - 세션 사용자는 고정 uid/gid 60000(`Dockerfile`, label `raven.uid`)이다. 빌드한 사람의 uid를 이미지에 넣지 않는다. `run_container`가 `--group-add <호스트 gid>`, `-e RAVEN_HOST_UID`를 주고 호스트 `~/Downloads`에 `g+rwxs`를 켠다. 다른 uid로 만들어진 홈 volume은 시작 전에 root 도우미 컨테이너로 소유자를 바꾼다.
 - 세션 시간대는 `run_container`가 서버의 것(`TZ`, 없으면 `/etc/localtime`)을 `-e TZ`로 넘긴다. 이미지에는 시간대를 넣지 않는다.
 - 앱의 기본 설정은 addon이 `/etc/xdg/<앱>`에 두고, 개인 설정(`~/.config/<앱>`, 홈 overlay)이 이긴다.
+- 기본 앱은 addon의 `post-install`이 `/etc/xdg/mimeapps.list`의 `[Default Applications]`에 덧붙인다. 여러 addon이 같이 쓰는 파일이라 `rootfs/`로 두면 뒤에 쌓인 addon이 앞 addon의 기본 앱을 덮어쓴다. 이 파일에 다른 그룹을 만들지 않는다.
+- 공유 `~/Downloads`를 다루는 앱은 휴지통을 쓰지 않게 한다. 휴지통은 호스트 `~/Downloads`에 세션 uid 소유의 0700 `.Trash-60000`을 만들어 호스트 사용자가 지울 수 없다.
 - 일시정지한 세션(`docker pause`)에는 `docker exec`, `docker start`를 하지 않는다. `ensure_up`이 먼저 거절하고, 모든 세션을 도는 명령은 `running`만 다룬다. `pause`는 멈추기 전에 세션 안 X11 뷰어를 끝내고 `vncconfig -disconnect`로 웹 연결도 끊는다(멈춘 컨테이너의 뷰어 창은 사용자 X 서버에서 얼어붙는다).
 - 세션의 메모리·CPU 상한은 컨테이너 HostConfig에만 둔다(label에 넣지 않는다). `raven limit`이 `docker update --memory X --memory-swap X --cpus Y`로 실행 중에 바꾸고, `recreate`는 이전 컨테이너의 값을 이어받는다. 메모리는 사용량 + 64MiB보다 작게 줄이지 않는다(cgroup v2는 그런 상한을 받고 바로 OOM kill한다). `limit`의 거절 종료 코드 3·4·5는 중계가 오류 code로 바꾸는 계약이다.
 - 세션 안의 umask는 `002`다. entrypoint가 정하고, `docker exec`는 이를 물려받지 않으므로 사용자 명령을 실행하는 `run`, `shell`도 `umask 002`를 붙인다.

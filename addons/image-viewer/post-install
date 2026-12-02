@@ -1,0 +1,8 @@
+# Open images in Viewnior: Edge's .desktop also claims PNG, JPEG, GIF and WebP, and Viewnior's lists no WebP.
+# Addons share /etc/xdg/mimeapps.list and append to it, so any addon order keeps every default.
+list=/etc/xdg/mimeapps.list
+[ -e "$list" ] || echo '[Default Applications]' > "$list"
+[ "$(grep '^\[' "$list" | tail -n 1)" = '[Default Applications]' ]
+for type in png jpeg gif webp bmp tiff svg+xml; do
+    echo "image/$type=viewnior.desktop" >> "$list"
+done

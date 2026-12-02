@@ -3,3 +3,10 @@
 sed -i 's/^use_trash=1$/use_trash=0/' /etc/xdg/libfm/libfm.conf
 grep -qx 'use_trash=0' /etc/xdg/libfm/libfm.conf
 grep -qx 'confirm_del=1' /etc/xdg/libfm/libfm.conf
+
+# Open directories in PCManFM. Addons share /etc/xdg/mimeapps.list and append to it, so any addon order
+# keeps every default.
+list=/etc/xdg/mimeapps.list
+[ -e "$list" ] || echo '[Default Applications]' > "$list"
+[ "$(grep '^\[' "$list" | tail -n 1)" = '[Default Applications]' ]
+echo 'inode/directory=pcmanfm.desktop' >> "$list"

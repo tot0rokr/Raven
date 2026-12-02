@@ -166,6 +166,25 @@ echo "$sha256  /tmp/kime.deb" | sha256sum -c -
 - `rootfs/etc/raven/panel.d/50-kime.tint2rc`: 작업표시줄의 `한/A` 버튼. 누르면 `raven-kime-toggle`이 포커스된 창에 `Hangul` 키를 보낸다(`xdotool`).
 - `rootfs/etc/xdg/kime/config.yaml`: 앱의 기본 설정은 XDG 시스템 설정 디렉터리(`/etc/xdg/<앱>`)에 둔다. 사용자의 `~/.config/<앱>`에 같은 파일이 있으면 앱이 그쪽을 쓰는 방식이라 개인 설정과 부딪히지 않는다. kime의 기본 설정은 두벌식과 Shift+Space 전환이다.
 
+### 기본 앱 지정
+
+같은 형식을 연다고 알리는 앱(`.desktop`의 `MimeType`)이 여럿이면 다른 앱이 그 파일을 열 수 있다. 예를 들어 Edge는 PNG, JPEG, GIF, WebP를 연다고 알린다. 파일 관리자와 `xdg-open`이 쓸 앱은 `/etc/xdg/mimeapps.list`의 `[Default Applications]`에 적는다. 기본 제공 `files`, `image-viewer` addon이 이 형태다.
+
+```sh
+# post-install (image-viewer)
+list=/etc/xdg/mimeapps.list
+[ -e "$list" ] || echo '[Default Applications]' > "$list"
+[ "$(grep '^\[' "$list" | tail -n 1)" = '[Default Applications]' ]
+for type in png jpeg gif webp bmp tiff svg+xml; do
+    echo "image/$type=viewnior.desktop" >> "$list"
+done
+```
+
+- 이 파일은 여러 addon이 같이 쓴다. `rootfs/`에 두지 않고 `post-install`에서 덧붙인다. `rootfs/`로 두면 뒤에 쌓인 addon의 파일이 앞 addon의 기본 앱을 덮어쓴다.
+- `grep` 줄은 파일의 마지막 그룹이 `[Default Applications]`인지 확인한다. 덧붙인 줄이 다른 그룹에 들어가지 않게 이 파일에 다른 그룹을 만들지 않는다.
+- `.desktop`의 `MimeType`에 없는 형식도 여기 적으면 그 앱으로 열린다(Viewnior와 WebP).
+- 사용자는 홈 overlay의 `~/.config/mimeapps.list`로 바꾼다.
+
 ### 실행 옵션 고정
 
 `rootfs/usr/local/bin/`에 같은 이름의 wrapper를 두면 PATH에서 원래 실행 파일보다 먼저 잡힌다. 메뉴 항목도 wrapper를 쓰게 하려면 같은 이름의 `.desktop`을 `rootfs/usr/local/share/applications/`에 둔다. 같은 파일 이름이면 `/usr/share/applications/`의 것보다 우선한다.

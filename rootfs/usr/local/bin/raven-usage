@@ -1,0 +1,42 @@
+#!/bin/sh
+# Print the session's CPU and memory use against its limits every INTERVAL seconds (default 5), for the
+# taskbar: one line per sample, skipped when it equals the previous one, since tint2 lays the whole panel out
+# again for every line. Read from the session's own cgroup, in the units of raven ls: one core is 100%,
+# MiB below 1 GiB, "none" without a limit.
+set -eu
+cgroup=/sys/fs/cgroup
+interval=${1:-5}
+
+cpu_usec() { awk '$1 == "usage_usec" { print $2 }' "$cgroup/cpu.stat"; }
+
+usec=$(cpu_usec)
+ns=$(date +%s%N)
+shown=
+while sleep "$interval"; do
+    now_usec=$(cpu_usec)
+    now_ns=$(date +%s%N)
+    elapsed=$((now_ns - ns))
+    cpu=$((((now_usec - usec) * 100000 + elapsed / 2) / elapsed))
+    usec=$now_usec
+    ns=$now_ns
+    # Limits are read every time: raven limit changes them while the session runs
+    read -r quota period < "$cgroup/cpu.max"
+    read -r limit < "$cgroup/memory.max"
+    read -r used < "$cgroup/memory.current"
+    line=$(awk -v cpu="$cpu" -v quota="$quota" -v period="$period" -v used="$used" -v limit="$limit" '
+        function cores(q, p,   s) { s = sprintf("%.2f", q / p); sub(/0+$/, "", s); sub(/\.$/, "", s); return s }
+        function size(b) { return b < 1073741824 ? sprintf("%dMiB", b / 1048576) : sprintf("%.1fGiB", b / 1073741824) }
+        function limit_size(b) {
+            if (b < 1073741824) return sprintf("%dMiB", b / 1048576)
+            if (b % 1073741824 == 0) return sprintf("%dGiB", b / 1073741824)
+            return sprintf("%.1fGiB", b / 1073741824)
+        }
+        BEGIN {
+            # Fixed widths keep the item from changing size, and the taskbar from shifting, every sample
+            printf "CPU %5s/%s  MEM %7s/%s\n", cpu "%", quota == "max" ? "none" : cores(quota, period),
+                size(used), limit == "max" ? "none" : limit_size(limit)
+        }')
+    [ "$line" != "$shown" ] || continue
+    printf '%s\n' "$line"
+    shown=$line
+done

@@ -1,4 +1,4 @@
-# raven taskbar: window list + clock. A session's ~/.config/tint2/tint2rc overrides this file.
+# raven taskbar: window list + resource use + clock. A session's ~/.config/tint2/tint2rc overrides this file.
 
 # Background 1: panel
 rounded = 0
@@ -27,7 +27,7 @@ background_color = #2f2f2f 100
 border_color = #000000 0
 
 # Panel
-panel_items = TC
+panel_items = TEC
 panel_size = 100% 28
 panel_margin = 0 0
 panel_padding = 2 2 4
@@ -71,6 +71,18 @@ mouse_middle = none
 mouse_right = none
 mouse_scroll_up = none
 mouse_scroll_down = none
+
+# Executor: the session's CPU and memory use against its limits, every 5 seconds when it changes
+execp = new
+execp_command = raven-usage
+execp_continuous = 1
+execp_interval = 5
+execp_font = DejaVu Sans Mono 9
+execp_font_color = #dddddd 100
+execp_padding = 8 0
+execp_background_id = 0
+execp_centered = 1
+execp_tooltip = 세션의 CPU(한 코어 = 100%)와 메모리 사용량 / 상한. 상한은 raven limit이나 웹의 자원으로 바꾼다.
 
 # Clock
 time1_format = %m/%d %a %H:%M
